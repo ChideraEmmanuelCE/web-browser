@@ -36,3 +36,10 @@ This is a browser-style web application and start page, not a standalone browser
 ├── index.html
 └── README.md
 ```
+
+
+## Browser workspace updates
+
+The app now includes a multi-tab workspace, address/navigation controls, local tab restoration, and a dedicated search-destination screen. Search destinations link to live results from Google Web, Images, News, YouTube, Maps, Bing, and DuckDuckGo.
+
+**Limitations:** this remains a browser-style web app. Browser security restrictions prevent a normal website from embedding many third-party sites, controlling their internal navigation, or acting as a full browser engine. Some destinations therefore open in a separate tab. Tabs and bookmarks are saved locally in the browser profile.
