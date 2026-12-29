@@ -11,6 +11,59 @@ button,input{font:inherit}button{cursor:pointer;color:inherit}.app{min-height:10
 .results{display:none;max-width:900px;margin:0 auto;padding:34px 22px 60px}.results h2{font-size:27px;letter-spacing:-.8px;margin:8px 0}.results-query{color:var(--muted);margin:0 0 22px}.engine-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.engine-card{display:flex;align-items:center;gap:13px;padding:17px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--text);text-decoration:none}.engine-card:hover{border-color:var(--accent);background:var(--surface2)}.engine-icon{width:40px;height:40px;border-radius:13px;background:var(--surface2);display:grid;place-items:center;font-size:18px}.engine-card small{display:block;color:var(--muted);margin-top:2px}.results-note{margin-top:22px;padding:15px;border:1px solid var(--line);border-radius:13px;color:var(--muted);font-size:13px}.results h2{font-size:27px;letter-spacing:-.8px;margin:8px 0}.results-query{color:var(--muted);margin:0 0 22px}.engine-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.engine-card{display:flex;align-items:center;gap:13px;padding:17px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--text);text-decoration:none}.engine-card:hover{border-color:var(--accent);background:var(--surface2)}.engine-icon{width:40px;height:40px;border-radius:13px;background:var(--surface2);display:grid;place-items:center;font-size:18px}.engine-card small{display:block;color:var(--muted);margin-top:2px}.results-note{margin-top:22px;padding:15px;border:1px solid var(--line);border-radius:13px;color:var(--muted);font-size:13px}.webview{display:none;position:absolute;inset:0;background:var(--bg)}.webview iframe{width:100%;height:100%;border:0;background:white}.blocked{max-width:560px;margin:12vh auto;padding:28px;text-align:center}.blocked-icon{font-size:34px}.blocked h2{margin:10px 0}.blocked p{color:var(--muted)}.primary{border:0;background:var(--accent);color:white;padding:11px 17px;border-radius:11px;font-weight:700}.secondary{border:1px solid var(--line);background:var(--surface);padding:10px 15px;border-radius:11px;margin-left:7px}
 .dialog-backdrop{position:fixed;inset:0;background:#020617aa;z-index:20;display:none;align-items:center;justify-content:center;padding:18px}.dialog-backdrop.show{display:flex}.dialog{width:min(540px,100%);max-height:80vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}.dialog-head{display:flex;justify-content:space-between;align-items:center}.dialog-head h2{margin:0;font-size:18px}.entry{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.entry small{display:block;color:var(--muted);overflow-wrap:anywhere}.entry button{border:0;background:transparent;color:var(--accent)}.empty{text-align:center;color:var(--muted);padding:24px 0}
 @media(max-width:620px){.engine-grid{grid-template-columns:1fr}.results{padding:24px 15px}.toolbar{gap:3px;padding:8px}.tool{width:31px}.tab{min-width:90px;padding:0 8px}.tiles{grid-template-columns:repeat(2,1fr)}.home{padding-top:60px}.hero h1{letter-spacing:-2px}.searchbox{height:58px}.searchbox input{font-size:14px}.secondary{margin:8px 0 0}.blocked{padding:22px}.tabbar{padding-left:7px}}
+
+/* Jeffrey Browser visual refresh */
+:root{--accent:#6d9cff;--glow:#6d9cff22}
+body{background:radial-gradient(ellipse at 50% -20%,#263d69 0%,var(--bg) 48%);background-attachment:fixed}
+body.light{background:radial-gradient(ellipse at 50% -20%,#dce9ff 0%,var(--bg) 55%);background-attachment:fixed}
+.chrome{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(18px)}
+.tabbar{background:transparent}
+.tab{border-radius:12px 12px 0 0;transition:background .18s,border-color .18s}
+.tab.active{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:inset 0 2px 0 var(--accent)}
+.toolbar{max-width:1600px;margin:auto;width:100%;padding:10px 18px 13px}
+.tool{border:1px solid transparent;transition:.18s}
+.tool:hover{border-color:var(--line)}
+.address-wrap{height:44px;border-radius:15px;padding:0 15px;transition:.18s}
+.go{padding:7px 16px;border-radius:10px}
+.home{max-width:1040px;padding-top:clamp(56px,11vh,112px)}
+.hero{margin-bottom:34px}
+.logo{width:66px;height:66px;border-radius:22px;background:linear-gradient(145deg,#9bc4ff 0%,#6486f5 48%,#7257d8 100%);box-shadow:0 15px 42px #547ce955, inset 0 1px 0 #ffffff70}
+.hero h1{font-size:clamp(39px,7.5vw,68px);letter-spacing:-3.8px;font-weight:760}
+.hero p{font-size:16px}
+.search-area{max-width:720px}
+.searchbox{height:68px;border-radius:22px;padding:0 19px;box-shadow:0 24px 65px #0003,0 0 0 1px #ffffff08}
+.searchbox:focus-within{box-shadow:0 20px 55px #0003,0 0 0 4px var(--glow)}
+.searchbox input{font-size:16px}
+.searchbox button{padding:10px 19px;border-radius:12px}
+.suggestions{top:76px;border-radius:17px;padding:8px}
+.suggestion{padding:12px 14px;border-radius:11px}
+.section{max-width:720px;margin-top:38px}
+.section-head{margin-bottom:15px}
+.tiles{gap:14px}
+.tile{min-height:116px;border-radius:19px;box-shadow:0 8px 24px #0000000c}
+.tile-icon{width:42px;height:42px;border-radius:14px;font-weight:800}
+.tile b{font-size:13px}
+.tile small{font-size:11px}
+.hint{margin-top:32px;opacity:.8}
+.results{max-width:960px;padding-top:44px}
+.results>div:first-child{letter-spacing:2px;font-weight:800;color:var(--accent)!important}
+.results h2{font-size:34px;letter-spacing:-1.2px}
+.engine-grid{gap:15px}
+.engine-card{min-height:82px;border-radius:17px;padding:18px;transition:transform .18s,border-color .18s,background .18s}
+.engine-card:hover{transform:translateY(-2px)}
+.engine-icon{width:46px;height:46px;border-radius:15px;font-weight:800}
+.results-note{border-radius:15px;line-height:1.65}
+.dialog{border-radius:22px;padding:23px}
+.dialog-head{margin-bottom:10px}
+.entry{align-items:center}
+.primary,.secondary{border-radius:12px}
+.webview{background:var(--surface)}
+@media(max-width:620px){
+ .toolbar{padding:8px 8px 10px}.home{padding:56px 17px 48px}.hero h1{letter-spacing:-2.5px}.hero p{font-size:14px}
+ .searchbox{height:60px;padding:0 12px;border-radius:17px}.searchbox button{padding:8px 12px}
+ .section{margin-top:30px}.tiles{gap:10px}.tile{min-height:102px;border-radius:15px}
+ .results{padding:28px 16px 48px}.results h2{font-size:29px}.engine-card{min-height:72px;padding:14px}
+}
 </style>
 </head>
 <body><div class="app">
@@ -23,14 +76,14 @@ button,input{font:inherit}button{cursor:pointer;color:inherit}.app{min-height:10
 </div></header>
 <main class="main">
 <section class="home" id="home">
-<div class="hero"><div class="logo">J</div><h1>Explore without limits.</h1><p>A fresh space for your next discovery.</p></div>
+<div class="hero"><div class="logo">J</div><h1>Explore without limits.</h1><p>Your space to search, discover and get things done.</p></div>
 <div class="search-area"><form class="searchbox" id="searchForm"><span style="font-size:20px;color:var(--muted)">⌕</span><input id="search" placeholder="Search Google or enter a website" autocomplete="off"><button>Search</button></form><div class="suggestions" id="suggestions"></div></div>
 <section class="section"><div class="section-head"><strong>YOUR SHORTCUTS</strong><button class="plain" id="addBookmark">＋ Add</button></div><div class="tiles" id="tiles">
 <a class="tile" href="https://www.google.com" data-url="https://www.google.com"><span class="tile-icon">G</span><b>Google</b><small>Search engine</small></a>
 <a class="tile" href="https://www.youtube.com" data-url="https://www.youtube.com"><span class="tile-icon">▶</span><b>YouTube</b><small>Videos</small></a>
 <a class="tile" href="https://www.wikipedia.org" data-url="https://www.wikipedia.org"><span class="tile-icon">W</span><b>Wikipedia</b><small>Knowledge</small></a>
 <a class="tile" href="https://github.com" data-url="https://github.com"><span class="tile-icon">⌘</span><b>GitHub</b><small>Developer hub</small></a>
-</div></section><div class="hint">Tip: Press Ctrl + L to focus the address bar · Ctrl + T for a new tab</div>
+</div></section><div class="hint">Private by design on this device · Press Ctrl + L for the address bar · Ctrl + T for a new tab</div>
 </section>
 <section class="results" id="results"><div style="color:var(--muted);font-size:12px">JEFFREY SEARCH</div><h2 id="resultsHeading">Search results</h2><p class="results-query" id="resultsQuery"></p><div class="engine-grid" id="engineGrid"></div><div class="results-note">Choose a search provider to see live results. Search options open in a separate tab.</div></section>
 <section class="webview" id="webview"><iframe id="frame" title="Web page preview" referrerpolicy="no-referrer"></iframe><div class="blocked" id="blocked" hidden><div class="blocked-icon">🌐</div><h2>This website can't be displayed here</h2><p>Some websites prevent loading inside another website. You can still open the page in a new browser tab.</p><button class="primary" id="openExternal">Open website</button><button class="secondary" id="returnHome">Back to home</button></div></section>
