@@ -119,8 +119,8 @@ function drawImages(pages){const items=pages.slice(0,12);const el=$('#imageColla
 function drawLiveImages(items){const el=$('#imageCollage');const valid=items.filter(x=>x.image).slice(0,12);if(!valid.length){el.hidden=true;return}el.innerHTML=valid.map(x=>'<a href="'+escapeHTML(x.url||x.image)+'" target="_blank" rel="noopener" aria-label="'+escapeHTML(x.title)+'"><img loading="lazy" src="'+escapeHTML(x.image)+'" alt="'+escapeHTML(x.title)+'"></a>').join('');el.hidden=false}
 
 async function dictionaryLookup(query){
- const word=query.trim().replace(/^(what is|define|definition of|meaning of)\\s+/i,'').replace(/\\s+(meaning|definition)$/i,'').trim();
- if(!word||word.split(/\\s+/).length>3)return null;
+ const word=query.trim().replace(/^(what is|define|definition of|meaning of)\s+/i,'').replace(/\s+(meaning|definition)$/i,'').trim();
+ if(!word||word.split(/\s+/).length>3)return null;
  const url='https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(word);
  const response=await fetch(url,{signal:controller?.signal,headers:{Accept:'application/json'}});
  if(!response.ok)return null;
@@ -129,7 +129,7 @@ async function dictionaryLookup(query){
  const clean=[];
  for(const entry of entries){
   for(const item of (entry.definitions||[])){
-   const definition=String(item.definition||'').replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim();
+   const definition=String(item.definition||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
    if(definition)clean.push({part:entry.partOfSpeech||'Definition',definition,examples:(item.examples||[]).slice(0,1)});
   }
  }
