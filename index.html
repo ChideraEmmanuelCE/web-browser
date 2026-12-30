@@ -36,6 +36,14 @@
 .suggestion button{display:flex;align-items:center;gap:10px}
 .suggestion button:before{content:'⌕';font-size:19px;color:#9aa0a6}
 @media(max-width:650px){.smart-panel{padding:0 20px;margin-bottom:115px}.smart-modal-card{padding:17px}}
+
+/* Dictionary answers and clearer source-backed knowledge */
+#zeetDictionaryPanel .dictionary-entry{padding:11px 0;border-top:1px solid #414247}
+#zeetDictionaryPanel .dictionary-entry:first-of-type{border-top:0}
+#zeetDictionaryPanel .dictionary-pos{font-size:12px;color:#a8c7fa;font-style:italic}
+#zeetDictionaryPanel .dictionary-definition{font-size:14px;color:#e8eaed;margin:5px 0 0;line-height:1.55}
+#zeetDictionaryPanel .dictionary-example{font-size:13px;color:#9aa0a6;margin:6px 0 0}
+#zeetDictionaryPanel .dictionary-source{display:inline-block;margin-top:12px;color:#a8c7fa;font-size:12px;text-decoration:none}
 </style></head>
 <body><div class="app">
 <section id="homePage">
@@ -80,7 +88,7 @@
 </header>
 <main class="result-content">
 <div class="overview-label"><span class="spark">✦</span><span id="overviewLabel">ZEET Overview</span></div>
-<h1 class="overview-title" id="overviewTitle">Search results</h1><p class="overview-sub" id="overviewSub"></p><p class="overview-copy" id="overviewCopy"></p><div id="queryInsight" class="query-insight" hidden></div><section id="entityCard" class="entity-card" hidden aria-live="polite"></section><section id="productPanel" class="product-panel" hidden aria-live="polite"></section><div id="relatedSearches" class="related-searches" aria-label="Related searches"></div>
+<h1 class="overview-title" id="overviewTitle">Search results</h1><p class="overview-sub" id="overviewSub"></p><p class="overview-copy" id="overviewCopy"></p><div id="queryInsight" class="query-insight" hidden></div><section id="entityCard" class="entity-card" hidden aria-live="polite"></section><section id="productPanel" class="product-panel" hidden aria-live="polite"></section><section id="zeetDictionaryPanel" class="entity-card" hidden aria-live="polite"></section><div id="relatedSearches" class="related-searches" aria-label="Related searches"></div>
 <div class="image-collage" id="imageCollage" hidden></div>
 <div class="result-list" id="resultList"><div class="result-status">Search for something to get started.</div></div>
 <button class="new-search" id="newSearch">← New search</button>
@@ -109,12 +117,36 @@ async function wikiSearch(q){const searchUrl='https://en.wikipedia.org/w/api.php
 async function imageSearch(q){const url='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+enc(q)+'&gsrnamespace=6&gsrlimit=60&prop=imageinfo&iiprop=url&iiurlwidth=700&format=json&origin=*';const r=await fetch(url);if(!r.ok)throw Error('Image source unavailable');const d=await r.json();return Object.values(d.query?.pages||{}).filter(p=>p.imageinfo?.[0]?.thumburl)}
 function drawImages(pages){const items=pages.slice(0,12);const el=$('#imageCollage');if(!items.length){el.hidden=true;return}el.innerHTML=items.map((p,i)=>{const info=p.imageinfo[0];return '<a href="'+escapeHTML(info.descriptionurl||'#')+'" target="_blank" rel="noopener" aria-label="'+escapeHTML(p.title)+'"><img loading="lazy" src="'+escapeHTML(info.thumburl)+'" alt="'+escapeHTML(p.title.replace(/^File:/,''))+'"></a>'}).join('');el.hidden=false}
 function drawLiveImages(items){const el=$('#imageCollage');const valid=items.filter(x=>x.image).slice(0,12);if(!valid.length){el.hidden=true;return}el.innerHTML=valid.map(x=>'<a href="'+escapeHTML(x.url||x.image)+'" target="_blank" rel="noopener" aria-label="'+escapeHTML(x.title)+'"><img loading="lazy" src="'+escapeHTML(x.image)+'" alt="'+escapeHTML(x.title)+'"></a>').join('');el.hidden=false}
-async function loadResults(q,type){if(controller)controller.abort();controller=new AbortController();const list=$('#resultList');const label=$('#overviewLabel');try{
+
+async function dictionaryLookup(query){
+ const word=query.trim().replace(/^(what is|define|definition of|meaning of)\\s+/i,'').replace(/\\s+(meaning|definition)$/i,'').trim();
+ if(!word||word.split(/\\s+/).length>3)return null;
+ const url='https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(word);
+ const response=await fetch(url,{signal:controller?.signal,headers:{Accept:'application/json'}});
+ if(!response.ok)return null;
+ const data=await response.json();
+ const entries=data.en||[];
+ const clean=[];
+ for(const entry of entries){
+  for(const item of (entry.definitions||[])){
+   const definition=String(item.definition||'').replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim();
+   if(definition)clean.push({part:entry.partOfSpeech||'Definition',definition,examples:(item.examples||[]).slice(0,1)});
+  }
+ }
+ return clean.length?{word,entries:clean.slice(0,5),url:'https://en.wiktionary.org/wiki/'+encodeURIComponent(word)}:null;
+}
+function renderDictionary(data){
+ const el=$('#zeetDictionaryPanel');
+ if(!data){el.hidden=true;el.innerHTML='';return}
+ el.innerHTML='<div class="entity-kicker">Dictionary · English</div><h2 style="font-size:22px;margin:5px 0 8px">'+escapeHTML(data.word)+'</h2>'+data.entries.map(item=>'<div class="dictionary-entry"><span class="dictionary-pos">'+escapeHTML(item.part)+'</span><p class="dictionary-definition">'+escapeHTML(item.definition)+'</p>'+(item.examples?.length?'<p class="dictionary-example">Example: '+escapeHTML(String(item.examples[0]).replace(/<[^>]*>/g,' '))+'</p>':'')+'</div>').join('')+'<a class="dictionary-source" href="'+escapeHTML(data.url)+'" target="_blank" rel="noopener">View dictionary source · Wiktionary</a>';
+ el.hidden=false;
+}
+\nasync function loadResults(q,type){if(controller)controller.abort();controller=new AbortController();const list=$('#resultList');const label=$('#overviewLabel');try{
 if(type==='news'){renderEntity(null);label.textContent='News sources';$('#overviewTitle').textContent='Latest coverage of '+q;$('#overviewSub').textContent='Choose a news provider for current reporting';$('#overviewCopy').textContent='ZEET does not invent live headlines. Open a news provider to view its latest coverage and check publication dates and sources.';list.innerHTML='<article class="result-item"><div class="result-url">Google News</div><h3><a href="https://news.google.com/search?q='+enc(q)+'" target="_blank" rel="noopener">Latest news about '+escapeHTML(q)+'</a></h3><p>Browse current reporting and compare coverage from different publishers.</p></article><article class="result-item"><div class="result-url">Bing News</div><h3><a href="https://www.bing.com/news/search?q='+enc(q)+'" target="_blank" rel="noopener">More news sources for '+escapeHTML(q)+'</a></h3><p>Explore another news index for additional coverage.</p></article>';return}
 
 if(type==='videos'||type==='shorts'){renderEntity(null);label.textContent='Video search';$('#overviewTitle').textContent='Explore '+q;$('#overviewSub').textContent='Video results';$('#overviewCopy').textContent='Explore videos related to your search.';list.innerHTML='<article class="result-item"><div class="result-url">YouTube</div><h3><a href="https://www.youtube.com/results?search_query='+enc(q)+'" target="_blank" rel="noopener">Videos about '+escapeHTML(q)+'</a></h3><p>Open matching videos on YouTube.</p></article>';return}
 if(type==='images'){renderEntity(null);const imgs=await liveSearch(q,'images');label.textContent='Images';$('#overviewTitle').textContent=q;$('#overviewSub').textContent=imgs.length+' image results';$('#overviewCopy').textContent='Explore a larger collection of matching images. Open any image to view its source.';drawLiveImages(imgs);list.innerHTML=imgs.length?'<p class="result-url">Images provided by Wikimedia Commons</p>':'<div class="result-status">No matching images found. Try another search.</div>';return}
-const results=await liveSearch(q,'web');const entity=await wikidataEntity(q);renderEntity(entity);renderFoodProducts([]);try{const products=await searchFoodProducts(q);renderFoodProducts(products)}catch(productError){if(productError.name==='AbortError')throw productError;renderFoodProducts([])}
+const results=await liveSearch(q,'web');const entity=await wikidataEntity(q);renderEntity(entity);renderDictionary(null);if(type==='knowledge'||/^(what is|define|definition of|meaning of)\\s+/i.test(q)||/\\s+(meaning|definition)$/i.test(q)){try{renderDictionary(await dictionaryLookup(q))}catch(dictionaryError){if(dictionaryError.name==='AbortError')throw dictionaryError;renderDictionary(null)}}renderFoodProducts([]);try{const products=await searchFoodProducts(q);renderFoodProducts(products)}catch(productError){if(productError.name==='AbortError')throw productError;renderFoodProducts([])}
 if(type==='news'){label.textContent='Knowledge and references';$('#overviewTitle').textContent='About '+q;$('#overviewSub').textContent=results.length+' matching reference pages';$('#overviewCopy').textContent='ZEET found these related reference pages. For current news, use the video or source links below.'}
 else if(type==='knowledge'){const best=results[0];const strongMatch=best&&relevanceScore(q,best.title,best.description)>=35;label.textContent='ZEET Knowledge · Reference-backed answer';$('#overviewTitle').textContent=strongMatch?best.title:'No close reference match';$('#overviewSub').textContent=strongMatch?'Overview compiled from matching encyclopedia material':'Try a more specific phrase';$('#overviewCopy').textContent=strongMatch?results.slice(0,4).map(x=>x.description).filter(Boolean).join(' '):'ZEET could not confirm a close reference match, so it will not present an unrelated topic as the answer.'}
 else{const best=results[0];const strongMatch=best&&relevanceScore(q,best.title,best.description)>=35;label.textContent='Web results · Reference-backed';$('#overviewTitle').textContent=strongMatch?best.title:(results.length?'Search results for '+q:'No close matches');$('#overviewSub').textContent=strongMatch?'Best matching reference · Wikipedia':(results.length?'Related references — check the titles before opening':'Try a different search phrase');$('#overviewCopy').textContent=strongMatch?(best.description||'Open the source below for more information.'):'ZEET did not find a sufficiently close title match, so it is showing related references instead of claiming one is the answer.'}
