@@ -151,9 +151,9 @@ function renderDictionary(data){
  el.hidden=false;
 }
 \n
-function isBookQuery(q){return /\\b(book|books|novel|novels|author|authors|isbn|read|reading|literature|textbook)\\b/i.test(q)}
+function isBookQuery(q){return /\b(book|books|novel|novels|author|authors|isbn|read|reading|literature|textbook)\b/i.test(q)}
 async function lookupBooks(q){
- const clean=q.trim().replace(/^(books? about|find books about|novels about|author)\\s+/i,'');
+ const clean=q.trim().replace(/^(books? about|find books about|novels about|author)\s+/i,'');
  const url='https://openlibrary.org/search.json?q='+enc(clean)+'&limit=6&fields=key,title,author_name,first_publish_year,edition_count,subject';
  const r=await fetch(url,{signal:controller?.signal,headers:{Accept:'application/json'}});
  if(!r.ok)throw Error('Book catalogue unavailable');
@@ -166,7 +166,8 @@ function renderBooks(items,q){
  el.innerHTML='<h2 class="book-panel-title">Book matches</h2><p class="product-note">Catalogue records from Open Library. Publication details may be incomplete; check the catalogue record.</p><div class="book-grid">'+items.map(b=>'<article class="book-item"><strong>'+escapeHTML(b.title)+'</strong><small>'+escapeHTML((b.author_name||['Author not listed']).slice(0,2).join(', '))+'</small><p>'+(b.first_publish_year?'First published: '+escapeHTML(String(b.first_publish_year))+' · ':'')+escapeHTML(String(b.edition_count||'—'))+' editions</p><a href="https://openlibrary.org'+escapeHTML(b.key||'')+'" target="_blank" rel="noopener">Open catalogue record</a></article>').join('')+'</div>';
  el.hidden=false;
 }
-\nasync function loadResults(q,type){if(controller)controller.abort();controller=new AbortController();const list=$('#resultList');const label=$('#overviewLabel');try{
+\n
+async function loadResults(q,type){if(controller)controller.abort();controller=new AbortController();const list=$('#resultList');const label=$('#overviewLabel');try{
 if(type==='news'){renderEntity(null);label.textContent='News sources';$('#overviewTitle').textContent='Latest coverage of '+q;$('#overviewSub').textContent='Choose a news provider for current reporting';$('#overviewCopy').textContent='ZEET does not invent live headlines. Open a news provider to view its latest coverage and check publication dates and sources.';list.innerHTML='<article class="result-item"><div class="result-url">Google News</div><h3><a href="https://news.google.com/search?q='+enc(q)+'" target="_blank" rel="noopener">Latest news about '+escapeHTML(q)+'</a></h3><p>Browse current reporting and compare coverage from different publishers.</p></article><article class="result-item"><div class="result-url">Bing News</div><h3><a href="https://www.bing.com/news/search?q='+enc(q)+'" target="_blank" rel="noopener">More news sources for '+escapeHTML(q)+'</a></h3><p>Explore another news index for additional coverage.</p></article>';return}
 
 if(type==='videos'||type==='shorts'){renderEntity(null);label.textContent='Video search';$('#overviewTitle').textContent='Explore '+q;$('#overviewSub').textContent='Video results';$('#overviewCopy').textContent='Explore videos related to your search.';list.innerHTML='<article class="result-item"><div class="result-url">YouTube</div><h3><a href="https://www.youtube.com/results?search_query='+enc(q)+'" target="_blank" rel="noopener">Videos about '+escapeHTML(q)+'</a></h3><p>Open matching videos on YouTube.</p></article>';return}
