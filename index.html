@@ -54,6 +54,12 @@
 .book-item a{font-size:12px;color:#a8c7fa;text-decoration:none}
 @media(max-width:500px){.book-grid{grid-template-columns:1fr}}
 .academic-panel{max-width:760px;margin:16px 0 22px;padding:17px;border:1px solid #414247;border-radius:18px;background:#292a2f}.academic-panel[hidden]{display:none}.academic-panel h2{font-size:18px;margin:0 0 5px}.academic-item{padding:12px 0;border-top:1px solid #414247}.academic-item:first-of-type{border-top:0}.academic-item strong{display:block;font-size:14px;line-height:1.45}.academic-item p{font-size:12px;color:#bdc1c6;margin:5px 0}.academic-item a{font-size:12px;color:#a8c7fa;text-decoration:none}
+
+/* Google-style expandable search previews */
+.zeet-readmore-text{overflow:hidden}
+.zeet-readmore-text.zeet-collapsed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.zeet-readmore-toggle{display:inline-block;margin:6px 0 2px;padding:0;border:0;background:transparent;color:#8ab4f8;font-size:13px;font-weight:600;cursor:pointer}
+.zeet-readmore-toggle:hover{text-decoration:underline}
 </style></head>
 <body><div class="app">
 <section id="homePage">
@@ -188,7 +194,34 @@ $('#menuBtn').onclick=()=>$('#menuPanel').classList.toggle('open');document.addE
 $('#dockHome').onclick=()=>{window.scrollTo({top:0,behavior:'smooth'});$('#homeQuery').focus()};$('#dockSaved').onclick=()=>{renderSaved();$('#savedModal').classList.add('open')};$('#dockProfile').onclick=()=>{toast(searchLog.length+' searches saved on this device')};$('#bellBtn').onclick=()=>toast('You’re all caught up');$('#plusBtn').onclick=()=>toast('Type a question or search term to begin');document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const mode=b.dataset.mode;showResults($('#homeQuery').value||'cats',mode)});
 function voiceSearch(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('Voice search is not supported in this browser');return}const rec=new SR();rec.lang='en-NG';rec.interimResults=false;rec.onresult=e=>{const v=e.results[0][0].transcript;$('#homeQuery').value=v;showResults(v)};rec.onerror=()=>toast('Could not hear that. Try again.');rec.start()}
 $('#voiceBtn').onclick=voiceSearch;$('#talkBtn').onclick=voiceSearch;$('#refreshFeed').onclick=()=>toast('Discovery topics refreshed');
-$('#clearRecent').onclick=()=>{searchLog=[];writeStore('search-log',searchLog);renderRecent();toast('Recent searches cleared')};
+$('#clearRecent').onclick=()=>{searchLog=[];writeStore('search-log',searchLog);
+/* Add compact previews with an accessible See more / See less toggle. */
+function applyReadMore(root=document){
+ const candidates=root.querySelectorAll('#overviewCopy,.result-item p,.entity-description,.dictionary-definition,.food-product p,.book-item p,.academic-item p');
+ candidates.forEach(el=>{
+  if(el.dataset.readmoreReady==='1')return;
+  const fullText=(el.textContent||'').trim();
+  if(fullText.length<190)return;
+  el.dataset.readmoreReady='1';
+  el.classList.add('zeet-readmore-text','zeet-collapsed');
+  const toggle=document.createElement('button');
+  toggle.type='button';
+  toggle.className='zeet-readmore-toggle';
+  toggle.textContent='See more';
+  toggle.setAttribute('aria-expanded','false');
+  toggle.addEventListener('click',()=>{
+   const expanded=el.classList.toggle('zeet-collapsed')===false;
+   toggle.textContent=expanded?'See less':'See more';
+   toggle.setAttribute('aria-expanded',String(expanded));
+  });
+  el.insertAdjacentElement('afterend',toggle);
+ });
+}
+const readMoreObserver=new MutationObserver(()=>applyReadMore(document));
+readMoreObserver.observe(document.body,{childList:true,subtree:true});
+applyReadMore(document);
+
+renderRecent();toast('Recent searches cleared')};
 $('#exportSaved').onclick=()=>{if(!savedRefs.length){toast('Nothing to export yet');return}const blob=new Blob([JSON.stringify(savedRefs,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='zeet-saved-references.json';a.click();URL.revokeObjectURL(url);toast('Saved references exported')};$('#clearSaved').onclick=()=>{if(!savedRefs.length)return;savedRefs=[];writeStore('saved-refs',savedRefs);renderSaved();toast('Saved references cleared')};$('#closeSaved').onclick=()=>$('#savedModal').classList.remove('open');$('#savedModal').onclick=e=>{if(e.target.id==='savedModal')e.currentTarget.classList.remove('open')};
 let suggestionController,suggestionIndex=-1;$('#homeQuery').addEventListener('keydown',e=>{const box=$('#suggestions');const buttons=[...box.querySelectorAll('button')];if(e.key==='Escape'){box.style.display='none';return}if(!buttons.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();suggestionIndex=(suggestionIndex+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;buttons.forEach((b,i)=>b.style.background=i===suggestionIndex?'#414247':'transparent')}if(e.key==='Enter'&&box.style.display==='block'&&suggestionIndex>=0){e.preventDefault();buttons[suggestionIndex].click()}});$('#homeQuery').addEventListener('input',async()=>{suggestionIndex=-1;const q=$('#homeQuery').value.trim();const box=$('#suggestions');if(q.length<2){box.style.display='none';return}if(suggestionController)suggestionController.abort();suggestionController=new AbortController();try{const r=await fetch('https://en.wikipedia.org/w/api.php?action=opensearch&search='+enc(q)+'&limit=6&namespace=0&format=json&origin=*',{signal:suggestionController.signal});const d=await r.json();const remote=d[1]||[];const local=searchLog.map(x=>x.query).filter(x=>x.toLowerCase().includes(q.toLowerCase()));const arr=[...new Set([...local,...remote])].slice(0,7);box.innerHTML=(local.length?'<div class="suggestion-group">Recent searches</div>':'')+(remote.length?'<div class="suggestion-group">Reference suggestions</div>':'')+arr.map(s=>'<div class="suggestion"><button type="button">'+escapeHTML(s)+'</button></div>').join('');box.style.display=arr.length?'block':'none';box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.style.display='none';$('#homeQuery').value=b.textContent;showResults(b.textContent)})}catch(e){if(e.name!=='AbortError')box.style.display='none'}});
 document.addEventListener('click',e=>{if(!e.target.closest('.search-area'))$('#suggestions').style.display='none'});renderRecent();
