@@ -197,13 +197,13 @@ $('#voiceBtn').onclick=voiceSearch;$('#talkBtn').onclick=voiceSearch;$('#refresh
 $('#clearRecent').onclick=()=>{searchLog=[];writeStore('search-log',searchLog);
 /* Add compact previews with an accessible See more / See less toggle. */
 function makeShortPreview(text,max=210){
- const clean=String(text||'').replace(/\\s+/g,' ').trim();
+ const clean=String(text||'').replace(/\s+/g,' ').trim();
  if(clean.length<=max)return clean;
- const sentence=clean.match(/^.{70,260}?[.!?](?=\\s|$)/);
+ const sentence=clean.match(/^.{70,260}?[.!?](?=\s|$)/);
  if(sentence&&sentence[0].length<=max)return sentence[0];
  const cut=clean.slice(0,max);
  const boundary=cut.lastIndexOf(' ');
- return (boundary>130?cut.slice(0,boundary):cut).replace(/[,:;\\s]+$/,'')+'…';
+ return (boundary>130?cut.slice(0,boundary):cut).replace(/[,:;\s]+$/,'')+'…';
 }
 function applyReadMore(root=document){
  const candidates=root.querySelectorAll('#overviewCopy,.result-item p,.entity-description,.dictionary-definition,.food-product p,.book-item p,.academic-item p');
