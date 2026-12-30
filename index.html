@@ -57,7 +57,7 @@
 
 /* Google-style expandable search previews */
 .zeet-readmore-text{overflow:hidden}
-.zeet-readmore-text.zeet-collapsed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.zeet-readmore-text.zeet-collapsed{display:block;overflow:visible}
 .zeet-readmore-toggle{display:inline-block;margin:6px 0 2px;padding:0;border:0;background:transparent;color:#8ab4f8;font-size:13px;font-weight:600;cursor:pointer}
 .zeet-readmore-toggle:hover{text-decoration:underline}
 </style></head>
@@ -196,21 +196,32 @@ function voiceSearch(){const SR=window.SpeechRecognition||window.webkitSpeechRec
 $('#voiceBtn').onclick=voiceSearch;$('#talkBtn').onclick=voiceSearch;$('#refreshFeed').onclick=()=>toast('Discovery topics refreshed');
 $('#clearRecent').onclick=()=>{searchLog=[];writeStore('search-log',searchLog);
 /* Add compact previews with an accessible See more / See less toggle. */
+function makeShortPreview(text,max=210){
+ const clean=String(text||'').replace(/\\s+/g,' ').trim();
+ if(clean.length<=max)return clean;
+ const sentence=clean.match(/^.{70,260}?[.!?](?=\\s|$)/);
+ if(sentence&&sentence[0].length<=max)return sentence[0];
+ const cut=clean.slice(0,max);
+ const boundary=cut.lastIndexOf(' ');
+ return (boundary>130?cut.slice(0,boundary):cut).replace(/[,:;\\s]+$/,'')+'…';
+}
 function applyReadMore(root=document){
  const candidates=root.querySelectorAll('#overviewCopy,.result-item p,.entity-description,.dictionary-definition,.food-product p,.book-item p,.academic-item p');
  candidates.forEach(el=>{
   if(el.dataset.readmoreReady==='1')return;
   const fullText=(el.textContent||'').trim();
-  if(fullText.length<190)return;
+  if(fullText.length<150)return;
   el.dataset.readmoreReady='1';
-  el.classList.add('zeet-readmore-text','zeet-collapsed');
+  el.dataset.fullText=fullText;
+  el.textContent=makeShortPreview(fullText);
   const toggle=document.createElement('button');
   toggle.type='button';
   toggle.className='zeet-readmore-toggle';
   toggle.textContent='See more';
   toggle.setAttribute('aria-expanded','false');
   toggle.addEventListener('click',()=>{
-   const expanded=el.classList.toggle('zeet-collapsed')===false;
+   const expanded=toggle.getAttribute('aria-expanded')!=='true';
+   el.textContent=expanded?el.dataset.fullText:makeShortPreview(el.dataset.fullText);
    toggle.textContent=expanded?'See less':'See more';
    toggle.setAttribute('aria-expanded',String(expanded));
   });
